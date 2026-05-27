@@ -91,7 +91,6 @@ uvicorn backend.main:app --reload --port 5000
 
 Open in browser:
 
-http://127.0.0.1:5000/docs
 🔌 API Endpoints
 GET /
 {
@@ -110,7 +109,7 @@ Response
 
 The application is deployed on Google Cloud Run:
 
-👉 https://rag-education-chatbot-272872704725.europe-west1.run.app
+👉https://rag-education-chatbot-272872704725.europe-west1.run.app
 
 ☸️ Kubernetes
 
@@ -154,7 +153,7 @@ System diagrams
 
 Swagger / OpenAPI Documentation:
 
-👉 https://rag-education-chatbot-272872704725.europe-west1.run.app/docs
+👉https://rag-education-chatbot-272872704725.europe-west1.run.app/docs?utm_source=chatgpt.com#/default/home__get
 
 👨‍💻 Author
 Katherine Vasquez
