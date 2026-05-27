@@ -1,22 +1,28 @@
 # ☸️ Kubernetes
 
-## 🧠 Descripción
+## 🧠 Description
 
-Se incluye una configuración básica de Kubernetes para desplegar el sistema RAG en un entorno contenerizado.
+A basic Kubernetes configuration is included to deploy the RAG system in a containerized environment.
 
-## 📦 Componentes
+---
 
-- Deployment → Maneja los pods del backend
-- Service → Expone el servicio al exterior
+## 📦 Components
 
-## 🚀 Funcionamiento
+- Deployment → Manages backend pods
+- Service → Exposes the service externally
 
-1. Se crea un Deployment con la imagen del chatbot.
-2. Kubernetes levanta los pods necesarios.
-3. El Service permite acceder al contenedor.
+---
 
-## 📌 Ventajas
+## 🚀 How It Works
 
-- Escalabilidad horizontal
-- Alta disponibilidad
-- Gestión de contenedores automatizada
+1. A Deployment is created using the chatbot container image.
+2. Kubernetes starts the required pods.
+3. The Service exposes access to the containerized application.
+
+---
+
+## 📌 Advantages
+
+- Horizontal scalability
+- High availability
+- Automated container management
