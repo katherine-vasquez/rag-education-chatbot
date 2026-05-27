@@ -2,68 +2,68 @@
 
 ## US1
 
-As a parent,  
-I want to consult the educational costs of the kindergarten,  
-so that I can make an informed decision about my child's enrollment.
+As a user,  
+I want to ask natural language questions about the institution,  
+so that I can quickly access relevant information without manually reading documents.
 
 ### Acceptance Criteria
 
-- The system must provide tuition and monthly fee information by grade.
-- The information must be clear and direct.
-- The response must come from the uploaded documents.
+- The system must support natural language queries.
+- Responses must be generated from uploaded institutional documents.
+- The information retrieval process must be contextual and semantic.
 
 ---
 
 ## US2
 
 As a user,  
-I want to ask natural language questions about the kindergarten services,  
-so that I can obtain information quickly without reading long documents.
+I want the chatbot to retrieve relevant contextual information,  
+so that I can receive accurate and concise answers.
 
 ### Acceptance Criteria
 
-- The system must accept open-ended questions.
-- It must respond in clear language.
-- It should avoid unnecessarily long responses.
+- The system must use semantic similarity search.
+- Responses should remain relevant to the query context.
+- The chatbot should provide concise and understandable answers.
 
 ---
 
 ## US3
 
 As a system administrator,  
-I want to upload PDF documents into the knowledge base,  
-so that the chatbot can respond with updated information.
+I want to upload and process PDF documents into the knowledge base,  
+so that the AI system can continuously expand its contextual understanding.
 
 ### Acceptance Criteria
 
-- The system must allow uploading new PDF files.
-- The documents must be processed automatically.
-- The information must be available for future queries.
+- The system must support PDF ingestion.
+- Documents must be automatically chunked and vectorized.
+- The vector database must store semantic embeddings for retrieval.
 
 ---
 
 ## US4
 
-As a user,  
-I want to know the different service types (permanent or occasional),  
-so that I can choose the most suitable option according to my needs.
+As a developer,  
+I want the backend architecture to be modular and scalable,  
+so that the system can evolve into larger AI-driven microservice environments.
 
 ### Acceptance Criteria
 
-- The system must explain each service type.
-- It must include schedules and pricing.
-- The information must be easy to understand.
+- Services should remain loosely coupled.
+- The architecture must support containerization and cloud deployment.
+- The backend should support CI/CD automation workflows.
 
 ---
 
 ## US5
 
 As a user,  
-I want to receive clear and concise responses,  
-so that I can easily understand the kindergarten information.
+I want the chatbot to provide fast AI-assisted responses,  
+so that I can efficiently obtain institutional information.
 
 ### Acceptance Criteria
 
-- Responses must be short and precise.
-- They should avoid irrelevant information.
-- They must remain coherent with the user’s question.
+- Responses should be generated with low latency.
+- The system should prioritize relevant contextual retrieval.
+- The chatbot must support real-time API interaction.
