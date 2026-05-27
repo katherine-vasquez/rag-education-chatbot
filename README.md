@@ -1,142 +1,160 @@
-# 📘 Melositos Chatbot RAG
+# 📘 Educational RAG Chatbot
 
-Sistema de chatbot inteligente basado en documentos institucionales del jardín infantil Melositos.
+AI-powered educational chatbot built with Retrieval-Augmented Generation (RAG) architecture for answering institutional questions using semantic search and vector databases.
 
 ---
 
-## 🚀 Tecnologías utilizadas
+# 🚀 Technologies Used
 
 - FastAPI
 - ChromaDB
 - Sentence Transformers
 - Python
-- Google Cloud Run
 - Docker
+- Kubernetes
+- Google Cloud Run
 - GitHub Actions (CI/CD)
+- Pytest
 
 ---
 
-## 🧠 Descripción
+# 🧠 Project Description
 
-Este proyecto implementa un sistema RAG (Retrieval-Augmented Generation) que permite realizar consultas en lenguaje natural sobre documentos institucionales.
+This project implements a RAG (Retrieval-Augmented Generation) system capable of answering natural language questions based on institutional PDF documents.
 
-El sistema:
+The system:
 
-- Carga documentos PDF
-- Los divide en fragmentos (chunks)
-- Genera embeddings semánticos
-- Almacena la información en una base vectorial
-- Responde preguntas basadas en el contexto más relevante
-
----
-
-## 🧠 Machine Learning y Deep Learning
-
-El sistema utiliza modelos de **Sentence Transformers**, basados en redes neuronales (Deep Learning), para generar embeddings semánticos de los documentos.
-
-Esto permite realizar búsquedas inteligentes y contextualizadas dentro de la base de conocimiento.
+- Loads PDF documents
+- Splits documents into chunks
+- Generates semantic embeddings
+- Stores embeddings in a vector database
+- Performs semantic similarity search
+- Retrieves the most relevant context
+- Generates contextual responses
 
 ---
 
-## 🏗️ Arquitectura del Sistema
+# 🧠 Machine Learning & Deep Learning
 
-### 🔄 Flujo general
+The chatbot uses Sentence Transformers models based on Deep Learning neural networks to generate semantic embeddings from documents.
+
+This allows intelligent contextual retrieval using vector similarity instead of keyword matching.
+
+---
+
+# 🏗️ System Architecture
+
+## 🔄 General Workflow
 
 ```text
-Usuario
+User
    ↓
 POST /chat (FastAPI)
    ↓
-qa_engine (lógica RAG)
+qa_engine (RAG logic)
    ↓
 vector_db (ChromaDB)
    ↓
-Embeddings + búsqueda semántica
+Embeddings + semantic retrieval
    ↓
-Respuesta generada
+Generated response
    ↓
-Usuario
-📌 Explicación
-El usuario envía una pregunta al endpoint /chat.
-FastAPI recibe la solicitud.
-La pregunta se envía al motor RAG (qa_engine).
-El sistema consulta la base vectorial (ChromaDB).
-Se realiza una búsqueda semántica usando embeddings.
-Se selecciona el fragmento más relevante.
-Se construye la respuesta final y se devuelve al usuario.
-🧩 Componentes
-📄 Ingesta de documentos: carga y fragmentación de PDFs
-🧠 qa_engine: lógica de interpretación y respuesta
-🔎 vector_db: búsqueda semántica con embeddings
-🌐 FastAPI: API REST
-⚠️ Nota sobre microservicios
+User
+📌 Architecture Explanation
+The user sends a question to the /chat endpoint.
+FastAPI receives the request.
+The query is processed by the RAG engine.
+ChromaDB performs semantic vector search.
+The most relevant chunks are retrieved.
+The final contextual response is generated and returned.
+🧩 Components
+📄 Document ingestion and chunking
+🧠 RAG engine (qa_engine)
+🔎 Vector database (ChromaDB)
+🌐 REST API with FastAPI
+🐳 Docker containerization
+☸️ Kubernetes configuration
+🔄 CI/CD with GitHub Actions
+⚠️ Microservices Note
 
-El repositorio incluye múltiples servicios (inventory, order, shipment, etc.) como parte de una arquitectura escalable futura.
+The repository includes multiple services (inventory, order, shipment, etc.) as part of a scalable microservices-oriented architecture prepared for future expansion.
 
-Actualmente, el flujo activo corresponde únicamente al chatbot RAG.
+Currently, the active workflow corresponds to the RAG chatbot service.
 
-⚙️ Instalación
+⚙️ Installation
 pip install -r requirements.txt
-📥 Cargar documentos
+📥 Load Documents
 python backend/load_pdfs.py
-▶️ Ejecutar el servidor
+▶️ Run the Server
 uvicorn backend.main:app --reload --port 5000
-🌐 Uso
+🌐 API Documentation
 
-Abrir en el navegador:
+Open in browser:
 
 http://127.0.0.1:5000/docs
-🔌 Endpoints
+🔌 API Endpoints
 GET /
 {
   "status": "ok"
 }
 POST /chat
-Request:
+Request
 {
-  "message": "¿Cuánto cuesta la matrícula de párvulos?"
+  "message": "What is the RIE educational program?"
 }
-Response:
+Response
 {
-  "response": "La matrícula de párvulos es $580.000"
+  "response": "The RIE program provides educational support and childcare services..."
 }
-☁️ Despliegue
+☁️ Cloud Deployment
 
-El sistema está desplegado en Google Cloud Run:
+The application is deployed on Google Cloud Run:
 
 👉 https://rag-education-chatbot-272872704725.europe-west1.run.app
 
 ☸️ Kubernetes
 
-Configuración básica incluida en:
+Basic Kubernetes configuration included in:
 
 k8s/
 
-Incluye:
+Includes:
 
 Deployment
 Service
 🔄 CI/CD
 
-El proyecto usa GitHub Actions para despliegue automático:
+The project uses GitHub Actions for automated deployment pipelines.
+
+Workflow location:
 
 .github/workflows/deploy.yml
-📄 Documentación
+🧪 Testing
 
-Disponible en:
+Unit tests were implemented using Pytest to validate critical API endpoints.
+
+Example:
+
+pytest
+📄 Documentation
+
+Available in:
 
 docs/
 
-Incluye:
+Includes:
 
-Historias de usuario
-Endpoints
-Arquitectura
-Despliegue
-Kubernetes
-📌 Autor
+User stories
+API endpoints
+Architecture
+Deployment
+Kubernetes configuration
+System diagrams
+📌 Live Demo
 
-Proyecto académico - Inteligencia Artificial
-Jesus Martinez Izurieta
+Swagger / OpenAPI Documentation:
+
+👉 https://rag-education-chatbot-272872704725.europe-west1.run.app/docs
+
+👨‍💻 Author
 Katherine Vasquez
-Andrea Perdomo
