@@ -1,46 +1,44 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+import logging
 
-app = FastAPI(title="Melositos Chatbot RAG")
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
-# =========================
-# 📦 REQUEST MODEL
-# =========================
+from backend.rag.qa_engine import get_answer
+
+logger = logging.getLogger(__name__)
+
+app = FastAPI(
+    title="Educational RAG Chatbot",
+    description="Answers questions with passages from a school's PDF documents.",
+)
+
+
 class Question(BaseModel):
-    message: str
+    message: str = Field(
+        min_length=1, max_length=500, examples=["How much is tuition for Explorers?"]
+    )
 
 
-# =========================
-# 🟢 HEALTH CHECK
-# =========================
+class Source(BaseModel):
+    document: str
+    section: str
+
+
+class Answer(BaseModel):
+    response: str
+    source: Source | None
+
+
 @app.get("/")
-def home():
-    return {"status": "ok"}
-
-
 @app.get("/healthz")
 def health():
     return {"status": "ok"}
 
 
-# =========================
-# 🤖 CHAT ENDPOINT (RAG SAFE PRODUCTION)
-# =========================
 @app.post("/chat")
-def chat(question: Question):
-
+def chat(question: Question) -> Answer:
     try:
-        # 🔥 IMPORT LOCAL (evita problemas en startup Cloud Run)
-        from backend.rag.qa_engine import get_answer
-
-        return {
-            "response": get_answer(question.message)
-        }
-
-    except Exception as e:
-        print("ERROR:", str(e))
-
-        # 🧠 fallback seguro (NUNCA rompe Cloud Run)
-        return {
-            "response": "Error interno del sistema RAG"
-        }
+        return Answer(**get_answer(question.message))
+    except Exception as error:
+        logger.exception("Could not answer the question")
+        raise HTTPException(503, "The search service is not available") from error

@@ -9,7 +9,7 @@ so that I can quickly access relevant information without manually reading docum
 ### Acceptance Criteria
 
 - The system must support natural language queries.
-- Responses must be generated from uploaded institutional documents.
+- Responses must come from the indexed documents.
 - The information retrieval process must be contextual and semantic.
 
 ---
@@ -32,7 +32,7 @@ so that I can receive accurate and concise answers.
 
 As a system administrator,  
 I want to upload and process PDF documents into the knowledge base,  
-so that the AI system can continuously expand its contextual understanding.
+so that the chatbot can answer questions about new documents.
 
 ### Acceptance Criteria
 

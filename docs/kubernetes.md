@@ -1,28 +1,11 @@
-# ☸️ Kubernetes
+# Kubernetes
 
-## 🧠 Description
+The `k8s` folder has a basic Deployment and Service for a local cluster.
 
-A basic Kubernetes configuration is included to deploy the RAG system in a containerized environment.
+```bash
+docker build -t education-chatbot:latest ./chatbot-service
+kubectl apply -f k8s/
+kubectl port-forward service/education-chatbot 8080:80
+```
 
----
-
-## 📦 Components
-
-- Deployment → Manages backend pods
-- Service → Exposes the service externally
-
----
-
-## 🚀 How It Works
-
-1. A Deployment is created using the chatbot container image.
-2. Kubernetes starts the required pods.
-3. The Service exposes access to the containerized application.
-
----
-
-## 📌 Advantages
-
-- Horizontal scalability
-- High availability
-- Automated container management
+The image must be available to the cluster. With minikube, run `minikube image load education-chatbot:latest` first.

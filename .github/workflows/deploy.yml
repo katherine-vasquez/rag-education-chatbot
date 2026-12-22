@@ -1,28 +1,28 @@
 name: Deploy to Cloud Run
 
-on:
-  push:
-    branches:
-      - main
+# Runs only when started by hand from the Actions tab.
+# Needs the GCP_SA_KEY secret and an active Google Cloud project.
+on: workflow_dispatch
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repo
-      uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-    - name: Set up Google Cloud
-      uses: google-github-actions/setup-gcloud@v2
-      with:
-        project_id: chatbot-rag-api-education
-        service_account_key: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
 
-    - name: Deploy to Cloud Run
-      run: |
-        gcloud run deploy rag-education-chatbot \
-          --source . \
-          --region europe-west1 \
-          --platform managed \
-          --allow-unauthenticated
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: chatbot-rag-api-education
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy rag-education-chatbot \
+            --source ./chatbot-service \
+            --region europe-west1 \
+            --memory 1Gi \
+            --allow-unauthenticated

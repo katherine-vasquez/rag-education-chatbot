@@ -1,29 +1,12 @@
-# ☁️ Cloud Deployment
+# Deployment
 
-## 🧠 General Description
+The Docker image contains the search index and the embedding model, so the service does not need a separate database.
 
-The system is deployed on Google Cloud Run, enabling automatic scalability and high availability.
+## Google Cloud Run
 
----
+The [deploy workflow](../.github/workflows/deploy.yml) runs only when started by hand from the Actions tab. It needs:
 
-## 🧩 Components
+- An active Google Cloud project
+- A `GCP_SA_KEY` repository secret with a service account key that can deploy to Cloud Run
 
-- Cloud Run → FastAPI API
-- GitHub → Version control
-- GitHub Actions → CI/CD
-- ChromaDB → Vector database
-
----
-
-## 🔄 Deployment Flow
-
-```text
-Developer (git push)
-        ↓
-GitHub Repository
-        ↓
-GitHub Actions (CI/CD)
-        ↓
-Google Cloud Run (automatic deployment)
-        ↓
-End User (API consumer)
+The project ran on Cloud Run in May 2026. There is no public demo at the moment.

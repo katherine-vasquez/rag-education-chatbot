@@ -1,24 +1,6 @@
-import os
-from rag.pdf_loader import load_pdf, split_text
-from rag.vector_db import add_chunks
+"""Builds the search index. Run from chatbot-service: python -m backend.load_pdfs"""
 
+from backend.rag.ingest import ingest
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-pdf_folder = os.path.join(BASE_DIR, "data", "pdfs")
-
-all_chunks = []
-
-for file in os.listdir(pdf_folder):
-    if file.endswith(".pdf"):
-        path = os.path.join(pdf_folder, file)
-
-        print(f"Cargando: {file}")
-
-        text = load_pdf(path)
-        chunks = split_text(text)
-
-        all_chunks.extend(chunks)
-
-add_chunks(all_chunks)
-
-print("TODOS los PDFs fueron cargados en ChromaDB")
+if __name__ == "__main__":
+    print(f"Indexed {ingest()} passages")

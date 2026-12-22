@@ -1,72 +1,51 @@
-from PyPDF2 import PdfReader
 import re
+from dataclasses import dataclass
+
+from pypdf import PdfReader
+
+MAX_CHUNK_LENGTH = 700
+MIN_CHUNK_LENGTH = 40
+
+# A line in capital letters, such as "TUITION AND FEES", starts a new section.
+HEADING = re.compile(r"^[A-Z][A-Z0-9 &,'()/-]{3,60}$")
+
+
+@dataclass
+class Chunk:
+    section: str
+    text: str
 
 
 def load_pdf(file_path):
     reader = PdfReader(file_path)
-    text = ""
-
-    for page in reader.pages:
-        page_text = page.extract_text()
-
-        if page_text:
-            # limpieza básica
-            page_text = page_text.replace("\n", " ")
-            page_text = " ".join(page_text.split())
-
-            text += page_text + " "
-
-    return text
+    return "\n".join(page.extract_text() or "" for page in reader.pages)
 
 
-# 🚀 CHUNKING INTELIGENTE (VERSIÓN FINAL CORREGIDA)
-def split_text(text):
+def split_text(text, max_length=MAX_CHUNK_LENGTH):
+    """Splits a document into one chunk per section.
+
+    Sections longer than max_length are divided between sentences.
     """
-    Divide el PDF en bloques más coherentes para mejorar RAG.
-    Evita mezclar fechas, precios y RIE en el mismo chunk.
-    """
-
-    # 🔥 normalizar texto primero
-    text = text.replace("•", "\n•")
-    text = re.sub(r"\s+", " ", text)
-
-    # 🔥 separadores clave del documento
-    separators = [
-        "FECHAS DE MATRICULAS",
-        "GRADO",
-        "SERVICIO",
-        "IMPORTANTE",
-        "A QUIEN PUEDA INTERESAR",
-        "•"
-    ]
-
-    chunks = [text]
-
-    # 🔥 dividir por secciones
-    for sep in separators:
-        new_chunks = []
-
-        for c in chunks:
-            parts = c.split(sep)
-
-            for p in parts:
-                clean = " ".join(p.split())
-
-                # evitar basura muy corta
-                if len(clean) > 40:
-                    new_chunks.append(clean)
-
-        chunks = new_chunks
-
-    # 🔥 limpieza final + evitar chunks gigantes
-    final_chunks = []
-
-    for c in chunks:
-        if len(c) > 800:
-            # dividir chunks grandes
-            subparts = [c[i:i+800] for i in range(0, len(c), 600)]
-            final_chunks.extend(subparts)
+    sections = [("", [])]
+    for line in text.splitlines():
+        line = " ".join(line.split())
+        if not line:
+            continue
+        if HEADING.match(line):
+            sections.append((line, []))
         else:
-            final_chunks.append(c)
+            sections[-1][1].append(line)
 
-    return final_chunks
+    chunks = []
+    for heading, lines in sections:
+        current = ""
+        for sentence in re.split(r"(?<=[.!?])\s+", " ".join(lines)):
+            if current and len(current) + len(sentence) + 1 > max_length:
+                chunks.append(Chunk(heading, current))
+                current = ""
+            current = f"{current} {sentence}".strip()
+        # Very short text without a heading is usually a title or page number.
+        if current and (heading or len(current) >= MIN_CHUNK_LENGTH):
+            chunks.append(Chunk(heading, current))
+
+    return chunks

@@ -1,295 +1,117 @@
-# 📘 Educational RAG Chatbot
+# Educational RAG Chatbot
 
-AI-powered educational chatbot built with Retrieval-Augmented Generation (RAG) architecture for answering institutional questions using semantic search and vector databases.
+An API that answers families' questions about a school using its own PDF documents. It finds the passage that best matches the meaning of a question, not just its words, and always says which document the answer came from.
 
----
+Built with Python, FastAPI, and ChromaDB. Bright Harbor Preschool, the school in the sample documents, is fictional.
 
-# 🚀 Technologies Used
-
-* FastAPI
-* ChromaDB
-* Sentence Transformers
-* Python
-* Docker
-* Kubernetes
-* Google Cloud Run
-* GitHub Actions (CI/CD)
-* Pytest
-
----
-
-# 🧠 Project Description
-
-This project implements a RAG (Retrieval-Augmented Generation) system capable of answering natural language questions based on institutional PDF documents.
-
-The system:
-
-* Loads PDF documents
-* Splits documents into chunks
-* Generates semantic embeddings
-* Stores embeddings in a vector database
-* Performs semantic similarity search
-* Retrieves the most relevant context
-* Generates contextual responses
-
----
-
-# 🧠 Machine Learning & Deep Learning
-
-The chatbot uses Sentence Transformers models based on Deep Learning neural networks to generate semantic embeddings from documents.
-
-This allows intelligent contextual retrieval using vector similarity instead of keyword matching.
-
----
-
-# 🏗️ System Architecture
-
-## 🔄 General Workflow
-
-```text
-User
-   ↓
-POST /chat (FastAPI)
-   ↓
-qa_engine (RAG logic)
-   ↓
-vector_db (ChromaDB)
-   ↓
-Embeddings + semantic retrieval
-   ↓
-Generated response
-   ↓
-User
-```
-
-### 📌 Architecture Explanation
-
-The user sends a question to the `/chat` endpoint.
-
-FastAPI receives the request.
-
-The query is processed by the RAG engine.
-
-ChromaDB performs semantic vector search.
-
-The most relevant chunks are retrieved.
-
-The final contextual response is generated and returned.
-
----
-
-# 🧩 Components
-
-* 📄 Document ingestion and chunking
-* 🧠 RAG engine (`qa_engine`)
-* 🔎 Vector database (ChromaDB)
-* 🌐 REST API with FastAPI
-* 🐳 Docker containerization
-* ☸️ Kubernetes configuration
-* 🔄 CI/CD with GitHub Actions
-
----
-
-# ⚙️ Installation
+## Example
 
 ```bash
+curl -X POST http://localhost:8080/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "How much is after school care?"}'
+```
+
+```json
+{
+  "response": "The extended care program looks after children after class, from 12:30 PM to 5:30 PM. It includes rest time, outdoor play, and creative activities. It costs $240 per month, or $12 per hour for occasional use. Occasional use must be booked one day in advance.",
+  "source": {
+    "document": "family-handbook.pdf",
+    "section": "EXTENDED CARE PROGRAM"
+  }
+}
+```
+
+The document never says "after school care". The match comes from meaning.
+
+## How it works
+
+```mermaid
+flowchart LR
+  PDF[PDF documents] --> Split[Split by section] --> Embed[Embeddings] --> DB[(ChromaDB)]
+  Q[Question] --> API[FastAPI /chat] --> DB
+  DB --> Check{Close enough?}
+  Check -- Yes --> A[Passage and source]
+  Check -- No --> N[Not in the documents]
+```
+
+1. `pypdf` extracts the text, which is split into sections by heading.
+2. The `all-MiniLM-L6-v2` model turns each passage into an embedding. It runs locally, so no API key is needed.
+3. ChromaDB finds the passage closest to the question.
+4. If nothing is close enough, the API says so instead of guessing.
+
+This project implements the retrieval half of RAG (retrieval-augmented generation). Answers are quoted from the documents, and no language model rewrites them.
+
+## Getting started
+
+You need Python 3.11 or later.
+
+```bash
+git clone https://github.com/katherine-vasquez/rag-education-chatbot.git
+cd rag-education-chatbot/chatbot-service
+python -m venv .venv
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+python -m backend.load_pdfs
+uvicorn backend.main:app --port 8080
 ```
 
----
+The first run downloads the embedding model (about 80 MB). Open http://localhost:8080/docs to try the API in your browser.
 
-# 📥 Load Documents
+Or use Docker, from the root of the repository:
 
 ```bash
-python backend/load_pdfs.py
+docker compose up --build
 ```
 
----
+### Use your own documents
 
-# ▶️ Run the Server
+Put your PDFs in `chatbot-service/backend/data/pdfs` and run `python -m backend.load_pdfs` again. Lines written in capital letters are treated as section headings.
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/chat` | Answers a question of up to 500 characters |
+| GET | `/healthz` | Health check |
+| GET | `/docs` | Interactive documentation |
+
+See [docs/endpoints.md](docs/endpoints.md) for responses and errors.
+
+## Tests
+
+From the root of the repository:
 
 ```bash
-uvicorn backend.main:app --reload --port 5000
-```
-
----
-
-# 🌐 API Documentation
-
-The backend API was developed using FastAPI and automatically documented using Swagger OpenAPI.
-
----
-
-# 🔌 API Endpoints
-
-## GET /
-
-```json
-{
-  "status": "ok"
-}
-```
-
-## POST /chat
-
-### Request
-
-```json
-{
-  "message": "What is the RIE educational program?"
-}
-```
-
-### Response
-
-```json
-{
-  "response": "The RIE program provides educational support and childcare services..."
-}
-```
-
----
-
-# ☁️ Cloud Deployment
-
-The application was deployed on Google Cloud Run for demonstration and portfolio purposes.
-
-Deployment architecture, API documentation, and live functionality are showcased in the screenshots and technical demo video below.
-
----
-
-# ☸️ Kubernetes
-
-Basic Kubernetes configuration included in:
-
-```text
-k8s/
-```
-
-Includes:
-
-* Deployment
-* Service
-
----
-
-# 🔄 CI/CD
-
-The project uses GitHub Actions for automated deployment pipelines.
-
-Workflow location:
-
-```text
-.github/workflows/deploy.yml
-```
-
----
-
-# 🧪 Testing
-
-Unit tests were implemented using Pytest to validate critical API endpoints.
-
-Example:
-
-```bash
+pip install -r chatbot-service/requirements-dev.txt
 pytest
 ```
 
----
+The tests index the sample PDFs with the real embedding model and check that questions find the right section. They also run on GitHub Actions.
 
-# 📄 Documentation
+## Project structure
 
-Available in:
-
-```text
-docs/
+```
+chatbot-service/
+  backend/
+    main.py          API endpoints
+    load_pdfs.py     Builds the search index
+    rag/             PDF reading, search, and answers
+    data/pdfs/       Sample documents
+  scripts/           Creates the sample PDFs
+docs/                Architecture, endpoints, and deployment
+k8s/                 Basic Kubernetes manifests
+tests/               API and retrieval tests
 ```
 
-Includes:
+The `order-service`, `inventory-service`, `notification-service`, `shipment-service`, and `log-service` folders are a separate Kafka experiment. The chatbot does not use them.
 
-* User stories
-* API endpoints
-* Architecture
-* Deployment
-* Kubernetes configuration
-* System diagrams
+## Limitations
 
----
+- Each answer is one passage, so questions that need several sections get a partial answer.
+- Some questions phrased very differently from the documents are not matched.
+- The sample documents are in English, and the embedding model works best in English.
 
-# 📸 Project Demo
+## Author
 
-## Swagger OpenAPI Interface
-
-Interactive FastAPI documentation with live endpoint testing using Swagger OpenAPI.
-
-![Swagger UI](assets/1-swagger-ui.png)
-
----
-
-## RAG Architecture Workflow
-
-Semantic retrieval workflow showing the interaction between the API layer, RAG engine, vector database, embeddings, and generated responses.
-
-![RAG Workflow](assets/2-rag-workflow.png)
-
----
-
-## CI/CD Deployment Workflow
-
-GitHub Actions workflow configured for automated deployment and cloud integration.
-
-![CI/CD Workflow](assets/3-cicd-workflow1.png)
-
-![CI/CD Workflow](assets/3-1-cicd-workflow2.png)
-
----
-
-## Cloud Deployment on Google Cloud Run
-
-Publicly deployed backend application running on Google Cloud Run with Swagger OpenAPI documentation.
-
-![Cloud Deployment](assets/4-cloud-deployment.png)
-
----
-
-## Semantic Retrieval & Chatbot Responses
-
-Examples of contextual responses generated through Retrieval-Augmented Generation (RAG), semantic embeddings, and vector similarity search using ChromaDB.
-
-![Chat Response](assets/5-1-chat-answers.png)
-
-![Chat Response](assets/5-2-chat-answers.png)
-
-![Chat Response](assets/5-3-chat-answers.png)
-
-![Chat Response](assets/5-4-chat-answers.png)
-
-![Chat Response](assets/5-5-chat-answers.png)
-
-![Chat Response](assets/5-6-chat-answers.png)
-
----
-
-# 🎥 Video Demo
-
-Watch the full technical demonstration of the AI-powered Educational RAG Chatbot:
-
-👉 [YouTube Technical Demo] https://www.youtube.com/watch?v=QmvxCd9Bcyo
-
-
-The demo includes:
-
-* FastAPI backend architecture
-* Semantic retrieval workflow
-* ChromaDB vector database integration
-* Swagger OpenAPI testing
-* Cloud deployment on Google Cloud Run
-* CI/CD automation with GitHub Actions
-* AI-oriented backend architecture
-* Retrieval-Augmented Generation (RAG) pipeline
-
----
-
-# 👨‍💻 Author
-
-Katherine Vasquez
+Katherine Vásquez · [GitHub](https://github.com/katherine-vasquez)
