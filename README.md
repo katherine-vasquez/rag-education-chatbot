@@ -4,6 +4,8 @@ An API that answers families' questions about a school using its own PDF documen
 
 Built with Python, FastAPI, and ChromaDB. Bright Harbor Preschool, the school in the sample documents, is fictional.
 
+**Video:** [Demo on YouTube](https://www.youtube.com/watch?v=QmvxCd9Bcyo). It shows an earlier version of the project, with different documents.
+
 ## Example
 
 ```bash
